@@ -1,0 +1,43 @@
+<div class="transcription-container">
+  <div class="input-wrapper" [class.recording]="isRecording" [class.transcribing]="isTranscribing">
+    <input type="text" [value]="transcription" placeholder="Speak friend and enter..." />
+
+    <button class="mic-button" [class.recording]="isRecording" [class.transcribing]="isTranscribing"
+      [disabled]="isTranscribing" (click)="isRecording ? stopTranscription() : startTranscription()">
+      @if (isTranscribing) {
+      <div class="spinner"></div>
+      } @else if (isRecording) {
+      <svg class="icon pause-icon" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16" rx="1" />
+        <rect x="14" y="4" width="4" height="16" rx="1" />
+      </svg>
+      } @else {
+      <svg class="icon mic-icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+        <path
+          d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+      </svg>
+      }
+    </button>
+  </div>
+
+  @if (isRecording) {
+  <div class="status-tag recording-tag">
+    <span class="pulse-dot"></span>
+    Recording...
+  </div>
+  } @else if (isTranscribing) {
+  <div class="status-tag transcribing-tag">
+    <span class="loading-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    Transcribing your audio...
+  </div>
+  } @else if (error) {
+  <div class="status-tag error-tag">
+    {{ error }}
+  </div>
+  }
+</div>
