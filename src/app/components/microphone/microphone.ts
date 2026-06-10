@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, NgZone, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import { TranscriptionService } from '../../services/transcription';
 
 @Component({
@@ -14,7 +14,6 @@ export class MicrophoneComponent implements OnDestroy {
   stream: MediaStream | null = null;
   isRecording = false;
   isTranscribing = false;
-  transcription = '';
   error = '';
   status = 'Idle';
   chunkCount = 0;
@@ -22,6 +21,9 @@ export class MicrophoneComponent implements OnDestroy {
   playbackUrl: string | null = null;
   mediaRecorder: MediaRecorder | null = null;
   chunks: BlobPart[] = [];
+  
+  transcription = signal('');
+
 
   async startTranscription() {
     try {
@@ -76,12 +78,12 @@ export class MicrophoneComponent implements OnDestroy {
               console.log('[Microphone] Sending blob to transcriber, size:', audioBlob.size);
               const newTranscription = await this.transcriber.transcribeAudio(audioBlob);
               if (this.transcription && newTranscription) {
-                this.transcription += ' ' + newTranscription.trim();
+                this.transcription.update((value) => value + ' ' + newTranscription.trim());
               } else {
-                this.transcription = newTranscription;
+                this.transcription.set(newTranscription);
               }
               console.log('[Microphone] Received transcription:', this.transcription);
-              this.status = this.transcription ? 'Transcription complete' : 'Transcription returned no text';
+              this.status = this.transcription() ? 'Transcription complete' : 'Transcription returned no text';
             } catch (error) {
               this.error = error instanceof Error ? error.message : String(error);
               this.status = 'Transcription failed';
@@ -107,6 +109,10 @@ export class MicrophoneComponent implements OnDestroy {
       });
       console.error('Microphone access error:', error);
     }
+  }
+
+  onChangeTranscription(newValue: string) {
+    this.transcription.set(newValue);
   }
 
   stopTranscription() {

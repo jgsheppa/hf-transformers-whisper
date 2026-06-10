@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 
-let transcriber: any = null;
+import { AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
+
+let transcriber: AutomaticSpeechRecognitionPipeline | null = null;
 
 interface WorkerRequest {
   id: string;
@@ -15,7 +17,7 @@ interface WorkerResponse {
   error?: string;
 }
 
-async function getTranscriber() {
+async function getTranscriber(): Promise<AutomaticSpeechRecognitionPipeline> {
   if (!transcriber) {
     console.log('[Worker] Loading Hugging Face transformers pipeline...');
     const { pipeline } = await import('@huggingface/transformers');

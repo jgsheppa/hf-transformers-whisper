@@ -1,6 +1,7 @@
 <div class="transcription-container">
   <div class="input-wrapper" [class.recording]="isRecording" [class.transcribing]="isTranscribing">
-    <input type="text" [value]="transcription" placeholder="Speak friend and enter..." />
+    <input type="text" [value]="transcription()" (input)="onChangeTranscription($event.target.value)"
+      placeholder="Speak friend and enter..." />
 
     <button class="mic-button" [class.recording]="isRecording" [class.transcribing]="isTranscribing"
       [disabled]="isTranscribing" (click)="isRecording ? stopTranscription() : startTranscription()">
